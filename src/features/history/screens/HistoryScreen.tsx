@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+
 import { useHistoryQuery } from "@/src/features/device/hooks/queries/useHistoryQuery";
 import {
   filterHistoryByRange,
@@ -11,6 +13,8 @@ import { ErrorState } from "@/src/shared/components/ErrorState";
 import { LoadingState } from "@/src/shared/components/LoadingState";
 import { Screen } from "@/src/shared/components/Screen";
 import { Section } from "@/src/shared/components/Section";
+import { colors, spacing, typography } from "@/src/theme";
+
 export function HistoryScreen() {
   const [range, setRange] = useState<HistoryRange>("24h");
   const query = useHistoryQuery();
@@ -21,6 +25,13 @@ export function HistoryScreen() {
   if (query.isLoading) return <LoadingState />;
   return (
     <Screen>
+      <View style={styles.header}>
+        <Text style={styles.kicker}>SENSOR HISTORY</Text>
+        <Text style={styles.title}>Lịch sử cảm biến</Text>
+        <Text style={styles.subtitle}>
+          Theo dõi nhiệt độ, độ ẩm không khí, độ ẩm đất và trạng thái bơm.
+        </Text>
+      </View>
       <Section title="Lịch sử cảm biến">
         <HistoryFilterBar onChange={setRange} value={range} />
         {query.error ? <ErrorState message={query.error} /> : null}
@@ -38,3 +49,23 @@ export function HistoryScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { gap: spacing.xs },
+  kicker: {
+    color: colors.water,
+    fontSize: typography.caption,
+    fontWeight: "900",
+  },
+  title: {
+    color: colors.text,
+    fontSize: typography.title,
+    fontWeight: "900",
+    letterSpacing: 0,
+  },
+  subtitle: {
+    color: colors.textMuted,
+    fontSize: typography.body,
+    lineHeight: 21,
+  },
+});

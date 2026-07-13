@@ -14,8 +14,16 @@ export default function TabLayout() {
         tabBarButton: HapticTab,
         headerShown: false,
         tabBarStyle: {
+          height: 68,
           borderTopColor: colors.border,
+          borderTopWidth: 1,
           backgroundColor: colors.surface,
+          paddingTop: 8,
+          paddingBottom: 10,
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: "800",
         },
       }}
     >

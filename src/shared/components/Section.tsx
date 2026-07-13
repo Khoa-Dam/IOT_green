@@ -14,7 +14,7 @@ export function Section({ title, action, children }: SectionProps) {
   );
 }
 const styles = StyleSheet.create({
-  section: { gap: spacing.md },
+  section: { gap: spacing.sm },
   header: {
     minHeight: 28,
     flexDirection: "row",
@@ -24,7 +24,8 @@ const styles = StyleSheet.create({
   },
   title: {
     color: colors.text,
-    fontSize: typography.heading,
-    fontWeight: "800",
+    fontSize: typography.subheading,
+    fontWeight: "900",
+    letterSpacing: 0,
   },
 });

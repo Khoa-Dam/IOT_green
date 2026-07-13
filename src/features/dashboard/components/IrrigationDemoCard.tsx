@@ -6,10 +6,12 @@ import { useEffect } from "react";
 import {
   Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
+  type StyleProp,
+  type ImageStyle,
+  type ViewStyle,
 } from "react-native";
 
 import type { PumpState, SensorData } from "@/src/features/device/types";
@@ -73,41 +75,56 @@ export function IrrigationDemoCard({
         onPress={onOpen}
         style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
       >
-        <IrrigationMedia
-          imageSource={OFF_IMAGE}
-          player={player}
-          pumpOn={pumpOn}
-          style={styles.image}
-        />
-
-        <View style={styles.topOverlay}>
-          <StateBadge
-            pumpOn={pumpOn}
-            text={pumpOn ? "Đang tưới" : "Đang nghỉ"}
-          />
-          <Text
-            style={[styles.connection, online ? styles.online : styles.offline]}
-          >
-            {online ? "Online" : "Offline"}
-          </Text>
+        <View style={styles.cardHeader}>
+          <View>
+            <Text style={styles.eyebrow}>SMART IRRIGATION</Text>
+            <Text style={styles.cardTitle}>
+              {pumpOn ? "Hệ thống đang tưới" : "Hệ thống đang nghỉ"}
+            </Text>
+          </View>
+          <ConnectionBadge online={online} />
         </View>
 
-        <View style={styles.dataPanel}>
-          <DataChip
-            label="Nhiệt độ"
+        <View style={styles.scene}>
+          <IrrigationMedia
+            imageSource={imageSource}
+            player={player}
+            pumpOn={pumpOn && !expanded}
+            style={styles.sceneMedia}
+          />
+          <View style={styles.sceneVignette} />
+          <SceneMetric
+            label="Nhiệt"
+            tone="warning"
             unit="°C"
             value={formatNumber(sensors.temperature)}
           />
-          <DataChip
-            label="Độ ẩm đất"
-            unit="%"
-            value={formatNumber(sensors.soilMoisture)}
-          />
-          <DataChip
-            label="Độ ẩm KK"
+          <SceneMetric
+            label="KK"
+            position="right"
+            tone="info"
             unit="%"
             value={formatNumber(sensors.airHumidity)}
           />
+          <SceneMetric
+            label="Đất"
+            position="bottom"
+            tone={pumpOn ? "success" : "muted"}
+            unit="%"
+            value={formatNumber(sensors.soilMoisture)}
+          />
+        </View>
+
+        <View style={styles.cardFooter}>
+          <StateBadge pumpOn={pumpOn} />
+          <View style={styles.openHint}>
+            <Text style={styles.openHintText}>Chi tiết</Text>
+            <MaterialIcons
+              color={colors.textMuted}
+              name="open-in-full"
+              size={16}
+            />
+          </View>
         </View>
       </Pressable>
 
@@ -143,18 +160,18 @@ function FullscreenDemo({
 }) {
   return (
     <Modal
-      animationType="fade"
+      animationType="slide"
       onRequestClose={onClose}
       statusBarTranslucent
-      transparent
+      transparent={false}
       visible={visible}
     >
-      <View style={styles.modalBackdrop}>
-        <View style={styles.modalHeader}>
-          <View style={styles.modalTitleGroup}>
-            <Text style={styles.modalKicker}>SMART IRRIGATION</Text>
-            <Text style={styles.modalTitle}>
-              {pumpOn ? "Đang tưới cây" : "Hệ thống đang nghỉ"}
+      <View style={styles.detailScreen}>
+        <View style={styles.detailHeader}>
+          <View style={styles.detailTitleGroup}>
+            <Text style={styles.eyebrow}>SMART IRRIGATION</Text>
+            <Text style={styles.detailTitle}>
+              {pumpOn ? "Đang tưới cây" : "Đang nghỉ"}
             </Text>
           </View>
           <Pressable
@@ -163,80 +180,56 @@ function FullscreenDemo({
             onPress={onClose}
             style={styles.closeButton}
           >
-            <MaterialIcons color={colors.text} name="close" size={22} />
+            <MaterialIcons color={colors.text} name="close" size={24} />
           </Pressable>
         </View>
 
-        <ScrollView
-          contentContainerStyle={styles.modalContent}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.heroScene}>
-            <View style={styles.backGlow} />
-            <View style={styles.sceneImageWrap}>
-              <IrrigationMedia
-                imageSource={imageSource}
-                player={player}
-                pumpOn={pumpOn}
-                style={styles.sceneImage}
-              />
-            </View>
-            <View style={styles.pedestal} />
-            {pumpOn ? <View style={styles.waterBeam} /> : null}
+        <View style={styles.detailScene}>
+          <IrrigationMedia
+            imageSource={imageSource}
+            player={player}
+            pumpOn={pumpOn}
+            style={styles.detailMedia}
+          />
+          <View style={styles.detailVignette} />
 
-            <FloatingChip
-              label="Nhiệt độ"
-              style={styles.floatTemperature}
-              tone="warning"
-              unit="°C"
-              value={formatNumber(sensors.temperature)}
-            />
-            <FloatingChip
-              label="Độ ẩm đất"
-              style={styles.floatSoil}
-              tone={pumpOn ? "success" : "muted"}
-              unit="%"
-              value={formatNumber(sensors.soilMoisture)}
-            />
-            <FloatingChip
-              label="Độ ẩm KK"
-              style={styles.floatAir}
-              tone="info"
-              unit="%"
-              value={formatNumber(sensors.airHumidity)}
-            />
-            <FloatingChip
-              label="Máy bơm"
-              style={styles.floatPump}
-              tone={pumpOn ? "success" : "muted"}
-              value={pumpOn ? "ON" : "OFF"}
-            />
-          </View>
+          <FloatingMetric
+            icon="device-thermostat"
+            label="Nhiệt độ"
+            style={styles.floatTemperature}
+            tone="warning"
+            unit="°C"
+            value={formatNumber(sensors.temperature)}
+          />
+          <FloatingMetric
+            icon="water-drop"
+            label="Độ ẩm KK"
+            style={styles.floatAir}
+            tone="info"
+            unit="%"
+            value={formatNumber(sensors.airHumidity)}
+          />
+          <FloatingMetric
+            icon="grass"
+            label="Độ ẩm đất"
+            style={styles.floatSoil}
+            tone={pumpOn ? "success" : "muted"}
+            unit="%"
+            value={formatNumber(sensors.soilMoisture)}
+          />
+          <FloatingMetric
+            icon="power-settings-new"
+            label="Máy bơm"
+            style={styles.floatPump}
+            tone={pumpOn ? "success" : "danger"}
+            value={pumpOn ? "ON" : "OFF"}
+          />
+        </View>
 
-          <View style={styles.sceneFooter}>
-            <StateBadge
-              pumpOn={pumpOn}
-              text={pumpOn ? "Đang tưới" : "Đang nghỉ"}
-            />
-            <Text
-              style={[
-                styles.darkConnection,
-                online ? styles.darkOnline : styles.darkOffline,
-              ]}
-            >
-              {online ? "ESP32 online" : "ESP32 offline"}
-            </Text>
-          </View>
-
-          <Pressable
-            accessibilityLabel="Đóng mô phỏng"
-            accessibilityRole="button"
-            onPress={onClose}
-            style={styles.bottomCloseButton}
-          >
-            <Text style={styles.bottomCloseText}>Đóng</Text>
-          </Pressable>
-        </ScrollView>
+        <View style={styles.detailFooter}>
+          <StateBadge pumpOn={pumpOn} />
+          <ConnectionBadge online={online} />
+        </View>
       </View>
     </Modal>
   );
@@ -251,7 +244,7 @@ function IrrigationMedia({
   imageSource: ImageSource;
   player: ReturnType<typeof useVideoPlayer>;
   pumpOn: boolean;
-  style: object;
+  style: StyleProp<ViewStyle>;
 }) {
   if (pumpOn) {
     return (
@@ -270,100 +263,228 @@ function IrrigationMedia({
       accessibilityLabel="Mô hình 3D hệ thống tưới cây thông minh"
       contentFit="contain"
       source={imageSource}
-      style={style}
+      style={style as StyleProp<ImageStyle>}
       transition={250}
     />
   );
 }
 
-function StateBadge({ pumpOn, text }: { pumpOn: boolean; text: string }) {
+function ConnectionBadge({ online }: { online: boolean }) {
   return (
-    <View style={[styles.statusBadge, pumpOn && styles.statusBadgeOn]}>
-      <View style={[styles.pulseDot, pumpOn && styles.pulseDotOn]} />
-      <Text style={[styles.statusText, pumpOn && styles.statusTextOn]}>
-        {text}
+    <View
+      style={[
+        styles.connectionBadge,
+        online ? styles.connectionOnline : styles.connectionOffline,
+      ]}
+    >
+      <View
+        style={[styles.connectionDot, online && styles.connectionDotOnline]}
+      />
+      <Text
+        style={[
+          styles.connectionText,
+          online ? styles.connectionTextOnline : styles.connectionTextOffline,
+        ]}
+      >
+        {online ? "ESP32 online" : "ESP32 offline"}
       </Text>
     </View>
   );
 }
 
-function DataChip({
-  label,
-  value,
-  unit,
-}: {
-  label: string;
-  value: string;
-  unit: string;
-}) {
+function StateBadge({ pumpOn }: { pumpOn: boolean }) {
   return (
-    <View style={styles.chip}>
-      <Text style={styles.chipLabel}>{label}</Text>
-      <Text style={styles.chipValue}>
-        {value}
-        <Text style={styles.chipUnit}> {unit}</Text>
+    <View
+      style={[styles.stateBadge, pumpOn ? styles.stateOn : styles.stateOff]}
+    >
+      <MaterialIcons
+        color={pumpOn ? colors.primary : colors.textMuted}
+        name={pumpOn ? "water-drop" : "pause-circle"}
+        size={18}
+      />
+      <Text style={[styles.stateText, pumpOn && styles.stateTextOn]}>
+        {pumpOn ? "Đang tưới" : "Đang nghỉ"}
       </Text>
     </View>
   );
 }
 
-function FloatingChip({
+function SceneMetric({
   label,
   value,
   unit,
   tone,
+  position = "left",
+}: {
+  label: string;
+  value: string;
+  unit: string;
+  tone: "success" | "warning" | "info" | "muted";
+  position?: "left" | "right" | "bottom";
+}) {
+  return (
+    <View
+      style={[
+        styles.sceneMetric,
+        position === "right" && styles.sceneMetricRight,
+        position === "bottom" && styles.sceneMetricBottom,
+      ]}
+    >
+      <Text style={styles.sceneMetricLabel}>{label}</Text>
+      <Text style={[styles.sceneMetricValue, { color: toneColor(tone) }]}>
+        {value}
+        <Text style={styles.sceneMetricUnit}> {unit}</Text>
+      </Text>
+    </View>
+  );
+}
+
+function FloatingMetric({
+  label,
+  value,
+  unit,
+  tone,
+  icon,
   style,
 }: {
   label: string;
   value: string;
   unit?: string;
-  tone: "success" | "warning" | "info" | "muted";
-  style: object;
+  tone: "success" | "warning" | "info" | "muted" | "danger";
+  icon: keyof typeof MaterialIcons.glyphMap;
+  style: StyleProp<ViewStyle>;
 }) {
-  const foreground = {
-    success: colors.primary,
-    warning: colors.warning,
-    info: colors.water,
-    muted: "#AAB8AF",
-  }[tone];
+  const foreground = toneColor(tone);
 
   return (
-    <View style={[styles.floatingChip, style]}>
-      <Text style={styles.floatingLabel}>{label}</Text>
-      <Text style={[styles.floatingValue, { color: foreground }]}>
-        {value}
-        {unit ? <Text style={styles.floatingUnit}> {unit}</Text> : null}
-      </Text>
+    <View style={[styles.floatingMetric, style]}>
+      <View style={[styles.floatingIcon, { backgroundColor: toneSoft(tone) }]}>
+        <MaterialIcons color={foreground} name={icon} size={18} />
+      </View>
+      <View>
+        <Text style={styles.floatingLabel}>{label}</Text>
+        <Text style={[styles.floatingValue, { color: foreground }]}>
+          {value}
+          {unit ? <Text style={styles.floatingUnit}> {unit}</Text> : null}
+        </Text>
+      </View>
     </View>
   );
 }
 
+function toneColor(tone: "success" | "warning" | "info" | "muted" | "danger") {
+  return {
+    success: colors.primary,
+    warning: colors.warning,
+    info: colors.water,
+    muted: colors.textMuted,
+    danger: colors.danger,
+  }[tone];
+}
+
+function toneSoft(tone: "success" | "warning" | "info" | "muted" | "danger") {
+  return {
+    success: colors.primarySoft,
+    warning: colors.warningSoft,
+    info: colors.waterSoft,
+    muted: colors.surfaceMuted,
+    danger: colors.dangerSoft,
+  }[tone];
+}
+
 const styles = StyleSheet.create({
   card: {
+    gap: spacing.md,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.xl,
+    padding: spacing.md,
+    backgroundColor: colors.surface,
+    elevation: 2,
+    shadowColor: "#233126",
+    shadowOpacity: 0.08,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
+  },
+  cardPressed: { transform: [{ scale: 0.99 }] },
+  cardHeader: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: spacing.md,
+  },
+  eyebrow: {
+    color: colors.primary,
+    fontSize: typography.caption,
+    fontWeight: "900",
+    letterSpacing: 0,
+  },
+  cardTitle: {
+    marginTop: 3,
+    color: colors.text,
+    fontSize: typography.subheading,
+    fontWeight: "900",
+    letterSpacing: 0,
+  },
+  scene: {
     position: "relative",
     overflow: "hidden",
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.scene,
   },
-  cardPressed: { transform: [{ scale: 0.99 }] },
-  image: {
+  sceneMedia: {
     width: "100%",
-    aspectRatio: 4 / 3,
-    backgroundColor: colors.canvas,
+    aspectRatio: 16 / 10,
   },
-  topOverlay: {
+  sceneVignette: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(11, 33, 24, 0.03)",
+  },
+  sceneMetric: {
     position: "absolute",
-    top: spacing.md,
-    left: spacing.md,
-    right: spacing.md,
+    left: spacing.sm,
+    top: spacing.sm,
+    minWidth: 86,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    backgroundColor: colors.glassStrong,
+  },
+  sceneMetricRight: {
+    left: undefined,
+    right: spacing.sm,
+  },
+  sceneMetricBottom: {
+    top: undefined,
+    bottom: spacing.sm,
+  },
+  sceneMetricLabel: {
+    color: colors.textMuted,
+    fontSize: 10,
+    fontWeight: "900",
+  },
+  sceneMetricValue: {
+    marginTop: 1,
+    fontSize: 20,
+    fontWeight: "900",
+  },
+  sceneMetricUnit: {
+    color: colors.textMuted,
+    fontSize: 11,
+    fontWeight: "900",
+  },
+  cardFooter: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: spacing.sm,
+    gap: spacing.md,
   },
-  statusBadge: {
+  stateBadge: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.xs,
@@ -372,96 +493,83 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    backgroundColor: colors.glass,
+    backgroundColor: colors.surfaceMuted,
   },
-  statusBadgeOn: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
+  stateOn: {
+    borderColor: colors.successBorder,
+    backgroundColor: colors.successSoft,
   },
-  pulseDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.textMuted,
-  },
-  pulseDotOn: { backgroundColor: colors.primary },
-  statusText: {
-    color: colors.text,
-    fontSize: typography.caption,
-    fontWeight: "900",
-  },
-  statusTextOn: { color: colors.primary },
-  connection: {
-    overflow: "hidden",
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    backgroundColor: colors.glass,
-    fontSize: typography.caption,
-    fontWeight: "900",
-  },
-  online: { color: colors.success },
-  offline: { color: colors.danger },
-  dataPanel: {
-    position: "absolute",
-    left: spacing.md,
-    right: spacing.md,
-    bottom: spacing.md,
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
-  chip: {
-    flex: 1,
-    borderWidth: 1,
+  stateOff: {
     borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: spacing.sm,
-    backgroundColor: colors.glassStrong,
+    backgroundColor: colors.surfaceMuted,
   },
-  chipLabel: {
-    color: colors.textMuted,
-    fontSize: 10,
-    fontWeight: "800",
-  },
-  chipValue: {
-    marginTop: 2,
+  stateText: {
     color: colors.text,
-    fontSize: 15,
+    fontSize: typography.caption,
     fontWeight: "900",
   },
-  chipUnit: {
+  stateTextOn: { color: colors.primary },
+  openHint: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  openHintText: {
     color: colors.textMuted,
     fontSize: typography.caption,
-    fontWeight: "800",
+    fontWeight: "900",
   },
-  modalBackdrop: {
+  connectionBadge: {
+    flexShrink: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    borderWidth: 1,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    backgroundColor: colors.surface,
+  },
+  connectionOnline: { borderColor: colors.successBorder },
+  connectionOffline: { borderColor: colors.dangerBorder },
+  connectionDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: colors.danger,
+  },
+  connectionDotOnline: { backgroundColor: colors.primary },
+  connectionText: {
+    fontSize: 10,
+    fontWeight: "900",
+  },
+  connectionTextOnline: { color: colors.primary },
+  connectionTextOffline: { color: colors.danger },
+  detailScreen: {
     flex: 1,
+    gap: spacing.lg,
     paddingHorizontal: spacing.lg,
-    paddingTop: 54,
-    paddingBottom: spacing.lg,
+    paddingTop: 58,
+    paddingBottom: spacing.xl,
     backgroundColor: colors.background,
   },
-  modalHeader: {
+  detailHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: spacing.md,
   },
-  modalTitleGroup: { flex: 1 },
-  modalKicker: {
-    color: colors.primary,
-    fontSize: typography.caption,
-    fontWeight: "900",
-  },
-  modalTitle: {
+  detailTitleGroup: { flex: 1 },
+  detailTitle: {
     marginTop: 3,
     color: colors.text,
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: "900",
+    letterSpacing: 0,
   },
   closeButton: {
-    width: 46,
-    height: 46,
+    width: 48,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
@@ -469,91 +577,55 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
   },
-  modalContent: {
-    gap: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xl,
-  },
-  heroScene: {
-    position: "relative",
-    height: 500,
+  detailScene: {
+    flex: 1,
+    minHeight: 520,
     overflow: "hidden",
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.scene,
   },
-  backGlow: {
-    position: "absolute",
-    top: 48,
-    left: "12%",
-    right: "12%",
-    height: 240,
-    borderRadius: 180,
-    backgroundColor: "rgba(40, 175, 199, 0.18)",
-  },
-  sceneImageWrap: {
-    position: "absolute",
-    top: 84,
-    left: spacing.md,
-    right: spacing.md,
-    height: 265,
-    borderRadius: radius.xl,
-    backgroundColor: "rgba(255,255,255,0.95)",
-    elevation: 10,
-    shadowColor: "#000000",
-    shadowOpacity: 0.28,
-    shadowRadius: 28,
-    shadowOffset: { width: 0, height: 16 },
-  },
-  sceneImage: {
+  detailMedia: {
     width: "100%",
     height: "100%",
   },
-  pedestal: {
-    position: "absolute",
-    left: "20%",
-    right: "20%",
-    bottom: 112,
-    height: 22,
-    borderRadius: 999,
-    backgroundColor: "rgba(0,0,0,0.28)",
-    transform: [{ scaleX: 1.16 }],
+  detailVignette: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(11, 33, 24, 0.04)",
   },
-  waterBeam: {
+  floatingMetric: {
     position: "absolute",
-    top: 124,
-    right: "24%",
-    width: 82,
-    height: 82,
-    borderRadius: 41,
-    backgroundColor: "rgba(40, 175, 199, 0.2)",
-    borderWidth: 1,
-    borderColor: "rgba(40, 175, 199, 0.38)",
-  },
-  floatingChip: {
-    position: "absolute",
-    minWidth: 116,
+    minWidth: 132,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     padding: spacing.md,
     backgroundColor: colors.glassStrong,
-    elevation: 12,
-    shadowColor: "#000000",
-    shadowOpacity: 0.2,
-    shadowRadius: 20,
+    elevation: 8,
+    shadowColor: "#233126",
+    shadowOpacity: 0.14,
+    shadowRadius: 18,
     shadowOffset: { width: 0, height: 10 },
-    transform: [{ perspective: 600 }, { rotateX: "4deg" }],
+  },
+  floatingIcon: {
+    width: 34,
+    height: 34,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: radius.pill,
   },
   floatingLabel: {
     color: colors.textMuted,
-    fontSize: typography.caption,
+    fontSize: 11,
     fontWeight: "900",
   },
   floatingValue: {
-    marginTop: 4,
-    fontSize: 26,
+    marginTop: 2,
+    fontSize: 24,
     fontWeight: "900",
   },
   floatingUnit: {
@@ -561,37 +633,14 @@ const styles = StyleSheet.create({
     fontSize: typography.caption,
     fontWeight: "900",
   },
-  floatTemperature: { top: 28, left: spacing.md },
-  floatAir: { top: 32, right: spacing.md },
-  floatSoil: { bottom: 34, left: spacing.md },
-  floatPump: { bottom: 36, right: spacing.md },
-  sceneFooter: {
+  floatTemperature: { top: spacing.md, left: spacing.md },
+  floatAir: { top: spacing.md, right: spacing.md },
+  floatSoil: { bottom: spacing.md, left: spacing.md },
+  floatPump: { bottom: spacing.md, right: spacing.md },
+  detailFooter: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: spacing.md,
-  },
-  darkConnection: {
-    overflow: "hidden",
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    backgroundColor: colors.surface,
-    fontSize: typography.caption,
-    fontWeight: "900",
-  },
-  darkOnline: { color: colors.primary },
-  darkOffline: { color: colors.danger },
-  bottomCloseButton: {
-    minHeight: 50,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.lg,
-    backgroundColor: colors.primary,
-  },
-  bottomCloseText: {
-    color: colors.onColor,
-    fontSize: typography.body,
-    fontWeight: "900",
   },
 });

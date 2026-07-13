@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { useAuthUserQuery } from "@/src/features/auth/hooks/queries/useAuthUserQuery";
 import {
@@ -14,7 +14,7 @@ import { ErrorState } from "@/src/shared/components/ErrorState";
 import { LoadingState } from "@/src/shared/components/LoadingState";
 import { Screen } from "@/src/shared/components/Screen";
 import { Section } from "@/src/shared/components/Section";
-import { spacing } from "@/src/theme";
+import { colors, spacing, typography } from "@/src/theme";
 
 export function SchedulesScreen() {
   const { user } = useAuthUserQuery();
@@ -27,6 +27,14 @@ export function SchedulesScreen() {
 
   return (
     <Screen>
+      <View style={styles.header}>
+        <Text style={styles.kicker}>WATERING PLAN</Text>
+        <Text style={styles.title}>Lịch tưới tự động</Text>
+        <Text style={styles.subtitle}>
+          Tạo lịch chạy bơm theo ngày, giờ và thời lượng tưới.
+        </Text>
+      </View>
+
       <Section title="Tạo lịch tưới">
         <ScheduleForm
           isPending={createMutation.isPending}
@@ -78,3 +86,23 @@ export function SchedulesScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  header: { gap: spacing.xs },
+  kicker: {
+    color: colors.primary,
+    fontSize: typography.caption,
+    fontWeight: "900",
+  },
+  title: {
+    color: colors.text,
+    fontSize: typography.title,
+    fontWeight: "900",
+    letterSpacing: 0,
+  },
+  subtitle: {
+    color: colors.textMuted,
+    fontSize: typography.body,
+    lineHeight: 21,
+  },
+});

@@ -56,7 +56,24 @@ export function DashboardScreen() {
   return (
     <Screen>
       <View style={styles.header}>
-        <Text style={styles.kicker}>Thiết bị {DEVICE_ID}</Text>
+        <View style={styles.headerTop}>
+          <Text style={styles.kicker}>Thiết bị {DEVICE_ID}</Text>
+          <View
+            style={[
+              styles.liveBadge,
+              online ? styles.liveBadgeOnline : styles.liveBadgeOffline,
+            ]}
+          >
+            <Text
+              style={[
+                styles.liveBadgeText,
+                online ? styles.liveTextOnline : styles.liveTextOffline,
+              ]}
+            >
+              {online ? "Online" : "Offline"}
+            </Text>
+          </View>
+        </View>
         <Text style={styles.title}>Vườn thông minh</Text>
         <Text style={styles.subtitle}>
           {user?.email ?? "Tài khoản Firebase"}
@@ -113,6 +130,12 @@ export function DashboardScreen() {
 
 const styles = StyleSheet.create({
   header: { gap: spacing.xs, paddingTop: spacing.xs },
+  headerTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.md,
+  },
   kicker: {
     color: colors.primary,
     fontSize: typography.caption,
@@ -125,4 +148,25 @@ const styles = StyleSheet.create({
     letterSpacing: 0,
   },
   subtitle: { color: colors.textMuted, fontSize: typography.body },
+  liveBadge: {
+    overflow: "hidden",
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  liveBadgeOnline: {
+    borderColor: colors.successBorder,
+    backgroundColor: colors.successSoft,
+  },
+  liveBadgeOffline: {
+    borderColor: colors.dangerBorder,
+    backgroundColor: colors.dangerSoft,
+  },
+  liveBadgeText: {
+    fontSize: typography.caption,
+    fontWeight: "900",
+  },
+  liveTextOnline: { color: colors.primary },
+  liveTextOffline: { color: colors.danger },
 });

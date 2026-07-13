@@ -15,7 +15,7 @@ import { AppTextInput } from "@/src/shared/components/AppTextInput";
 import { ErrorState } from "@/src/shared/components/ErrorState";
 import { LoadingState } from "@/src/shared/components/LoadingState";
 import { Screen } from "@/src/shared/components/Screen";
-import { colors, spacing, typography } from "@/src/theme";
+import { colors, radius, spacing, typography } from "@/src/theme";
 const APP_HOME_ROUTE = "/(app)/(tabs)" as Href;
 
 export function LoginScreen() {
@@ -103,5 +103,12 @@ const styles = StyleSheet.create({
     fontSize: typography.subheading,
     lineHeight: 23,
   },
-  form: { gap: spacing.md },
+  form: {
+    gap: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.xl,
+    padding: spacing.lg,
+    backgroundColor: colors.surface,
+  },
 });

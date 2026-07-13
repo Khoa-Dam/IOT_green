@@ -85,6 +85,12 @@ export function PumpControlPanel({
 
   return (
     <View style={styles.wrap}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Điều khiển nhanh</Text>
+        <Text style={styles.status}>
+          {online ? "Gửi tới ESP32" : "Mô phỏng"}
+        </Text>
+      </View>
       <View style={styles.row}>
         {ACTIONS.map((action) => {
           const selected = activeAction === action.title;
@@ -131,14 +137,37 @@ export function PumpControlPanel({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: spacing.sm },
+  wrap: {
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.xl,
+    padding: spacing.md,
+    backgroundColor: colors.surface,
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: spacing.md,
+  },
+  title: {
+    color: colors.text,
+    fontSize: typography.body,
+    fontWeight: "900",
+  },
+  status: {
+    color: colors.textMuted,
+    fontSize: typography.caption,
+    fontWeight: "800",
+  },
   row: {
     flexDirection: "row",
     gap: spacing.sm,
   },
   action: {
     flex: 1,
-    minHeight: 48,
+    minHeight: 50,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",

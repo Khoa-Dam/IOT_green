@@ -49,21 +49,21 @@ export function AppButton({
 }
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
+    minHeight: 50,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
   },
   primary: { backgroundColor: colors.primary },
   secondary: {
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceMuted,
   },
   danger: { backgroundColor: colors.danger },
   ghost: { backgroundColor: "transparent" },
   disabled: { opacity: 0.55 },
-  text: { color: colors.onColor, fontSize: 15, fontWeight: "800" },
+  text: { color: colors.onColor, fontSize: 15, fontWeight: "900" },
   darkText: { color: colors.text },
 });
